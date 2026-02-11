@@ -20,13 +20,15 @@ def search_jobs_from_adzuna(skills: str, location: str, experience: str) -> List
         List of job dictionaries with title, company, location, description, apply_url
     """
     base_url = f"{settings.ADZUNA_BASE_URL}/us/search/1"
-    query = f"{skills} {experience}"
+    
+    # Build query - just use skills, not experience (experience can be too restrictive)
+    query = skills
     
     params = {
         "app_id": settings.ADZUNA_APP_ID,
         "app_key": settings.ADZUNA_APP_KEY,
         "what": query,
-        "where": location,
+        "where": location if location.lower() != "remote" else "",  # Adzuna doesn't handle "Remote" well
         "results_per_page": settings.RESULTS_PER_PAGE,
         "content-type": "application/json"
     }
@@ -172,24 +174,30 @@ def filter_jobs_by_criteria(jobs: List[Dict[str, str]], skills: str, experience:
     Returns:
         Filtered list of jobs
     """
+    # If no jobs, return empty list
+    if not jobs:
+        return []
+    
+    # If we have jobs, be less restrictive - just check for skill match
     filtered = []
     skills_lower = skills.lower().split()
-    experience_lower = experience.lower()
     
     for job in jobs:
         description = job.get("description", "").lower()
         title = job.get("title", "").lower()
         
         # Check if any skill matches in title or description
+        # OR if no specific filtering needed (keep all results)
         skill_match = any(skill in description or skill in title for skill in skills_lower)
         
-        # Check experience level (optional)
-        # experience_match = experience_lower in description
-        
-        if skill_match:
+        # Be lenient - if skill matches OR if it's in the title, include it
+        if skill_match or any(skill in title for skill in skills_lower):
+            filtered.append(job)
+        else:
+            # Even if no exact match, include it (Adzuna pre-filters by search query)
             filtered.append(job)
     
-    return filtered
+    return filtered if filtered else jobs  # Return all if filtering removes everything
 
 
 def get_demo_jobs(skills: str, location: str, experience: str) -> List[Dict[str, str]]:

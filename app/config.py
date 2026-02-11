@@ -9,8 +9,8 @@ class Settings:
     DATABASE_URL: str = "sqlite:///./jobs.db"
     
     # Adzuna API
-    ADZUNA_APP_ID: str = os.getenv("ADZUNA_APP_ID", "your_adzuna_app_id")
-    ADZUNA_APP_KEY: str = os.getenv("ADZUNA_APP_KEY", "your_adzuna_app_key")
+    ADZUNA_APP_ID: str = os.getenv("ADZUNA_APP_ID", "1509ead9")
+    ADZUNA_APP_KEY: str = os.getenv("ADZUNA_APP_KEY", "58f109bb3fa39aff0431b784aa664910")
     ADZUNA_BASE_URL: str = "https://api.adzuna.com/v1/api/jobs"
     
     # Indeed API (uses Indeed Publisher API)
